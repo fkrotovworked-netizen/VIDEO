@@ -159,3 +159,23 @@
   .gym__btn img { transition: none; }
   .gymbox[open] { animation: none; }
 }
+
+/* Зал на телефоне: блок прилипает, скролл вниз ведёт ленту фото вбок (как «Путь племени») */
+.gym__bar, .gym__run { display: none; }
+@media (max-width: 699px) {
+  .gym.is-pinned { overflow: clip; }
+  .gym.is-pinned .gym__stage { position: sticky; top: max(72px, calc(50svh - 62vw)); }
+  .gym.is-pinned .gym__grid { overflow: visible; width: max-content; scroll-snap-type: none; will-change: transform; }
+  .gym.is-pinned .gym__run { display: block; height: calc(var(--gym-n, 6) * 76vw + (var(--gym-n, 6) - 1) * 10px + 2 * var(--gutter) - 100vw); }
+  .gym.is-pinned .gym__bar { display: block; height: 3px; margin: 16px var(--gutter) 0; background: var(--line); overflow: hidden; }
+  .gym.is-pinned .gym__bar i { display: block; height: 100%; background: var(--red); transform: scaleX(var(--p, 0)); transform-origin: left; }
+}
+.gym__count { display: none; }
+@media (max-width: 699px) {
+  .gym.is-pinned .gym__count {
+    display: flex; justify-content: space-between; align-items: baseline; margin: 0 var(--gutter) 14px;
+    font: 600 var(--fs-micro)/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--mute);
+  }
+  .gym.is-pinned .gym__count b { margin-left: auto; color: var(--red-ink); font: italic 800 1.1rem/1 var(--display); letter-spacing: 0; }
+  .gym.is-pinned .gym__count span + b { margin-left: auto; }
+}

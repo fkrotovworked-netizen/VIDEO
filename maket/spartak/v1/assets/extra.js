@@ -75,6 +75,45 @@
     box.addEventListener('close', function () { if (opener) opener.focus(); });
   })();
 
+  /* ---------- Зал на телефоне: вертикальный скролл ведёт ленту вбок ---------- */
+  (function () {
+    var sec = document.getElementById('gym');
+    var stage = sec && sec.querySelector('[data-gym-stage]');
+    var grid = sec && sec.querySelector('[data-gym]');
+    var run = sec && sec.querySelector('[data-gym-run]');
+    var bar = sec && sec.querySelector('[data-gym-bar]');
+    var count = sec && sec.querySelector('[data-gym-count]');
+    if (!sec || !stage || !grid || !run) return;
+    var mq = window.matchMedia('(max-width: 699px) and (prefers-reduced-motion: no-preference)');
+    var on = false, ticking = false;
+    function dist() { return Math.max(0, grid.scrollWidth - document.documentElement.clientWidth); }
+    function update() {
+      ticking = false;
+      if (!on) return;
+      var d = dist();
+      // лента начинает ехать, когда сцена прилипла; едет ровно столько, какой высоты дорожка под ней
+      var start = run.getBoundingClientRect().top - stage.offsetHeight - parseFloat(getComputedStyle(stage).top);
+      var p = d ? Math.min(1, Math.max(0, -start / d)) : 0;
+      grid.style.transform = 'translate3d(' + (-p * d).toFixed(1) + 'px,0,0)';
+      if (bar) bar.style.setProperty('--p', p.toFixed(4));
+      if (count) { var i = Math.round(p * (grid.children.length - 1)) + 1; count.textContent = (i < 10 ? '0' : '') + i; }
+    }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    function apply() {
+      on = mq.matches;
+      sec.classList.toggle('is-pinned', on);
+      sec.style.setProperty('--gym-n', grid.children.length);
+      if (!on) { grid.style.transform = ''; if (bar) bar.style.removeProperty('--p'); }
+      update();
+      // высота страницы изменилась — пусть анимации ниже пересчитают позиции
+      window.dispatchEvent(new Event('resize'));
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    if (mq.addEventListener) mq.addEventListener('change', apply); else mq.addListener(apply);
+    apply();
+  })();
+
   /* ---------- Форма заявки ---------- */
   var form = document.querySelector('[data-lead]');
   if (!form) return;
