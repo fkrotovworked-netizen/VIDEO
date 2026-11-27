@@ -202,3 +202,76 @@
     if (hint) hint.innerHTML = hintDefault;
   });
 })();
+
+/* «Как у нас тренируются»: несколько фото на формат, сменяются каждые 4 с.
+   На телефоне панель справа скрыта — копируем фото прямо в строку формата. */
+(function () {
+  var panel = document.querySelector('[data-fpanel]');
+  if (!panel) return;
+  var sets = [];
+  [].forEach.call(panel.querySelectorAll('[data-fpanel-photo]'), function (fig) {
+    var key = fig.getAttribute('data-fpanel-photo');
+    var imgs = fig.querySelectorAll('img');
+    fig.setAttribute('data-rot', '');
+    imgs[0].setAttribute('data-cur', '');
+    sets.push({ box: fig, panel: true });
+
+    var row = document.querySelector('[data-frow][data-photo="' + key + '"] .frow__main');
+    if (!row) return;
+    var pics = document.createElement('div');
+    pics.className = 'frow__pics';
+    [].forEach.call(imgs, function (im, i) {
+      var c = im.cloneNode();
+      c.sizes = '92vw';
+      if (i === 0) c.setAttribute('data-cur', ''); else c.removeAttribute('data-cur');
+      pics.appendChild(c);
+    });
+    var link = row.querySelector('.frow__link');
+    row.insertBefore(pics, link);
+    sets.push({ box: pics });
+  });
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var seen = new Map();
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { seen.set(e.target, e.isIntersecting); });
+    });
+    sets.forEach(function (s) { io.observe(s.box); });
+  }
+
+  function step(box) {
+    var imgs = box.querySelectorAll('img');
+    if (imgs.length < 2) return;
+    var cur = box.querySelector('img[data-cur]') || imgs[0];
+    var i = [].indexOf.call(imgs, cur);
+    cur.removeAttribute('data-cur');
+    imgs[(i + 1) % imgs.length].setAttribute('data-cur', '');
+  }
+
+  setInterval(function () {
+    if (document.hidden) return;
+    sets.forEach(function (s) {
+      if (seen.size && !seen.get(s.box)) return;
+      // в панели листаем только показанный формат, остальные ждут на первом кадре
+      if (s.panel && s.box.getAttribute('data-on') !== 'true') return;
+      step(s.box);
+    });
+  }, 4000);
+})();
+
+/* Расписание из 1С:Фитнес клуб: если в [data-1c-schedule] вставлен код виджета,
+   показываем его вместо встроенного расписания. */
+(function () {
+  var slot = document.querySelector('[data-1c-schedule]');
+  var sec = document.querySelector('[data-sched]');
+  if (!slot || !sec) return;
+  function sync() {
+    var on = slot.children.length > 0;
+    slot.hidden = !on;
+    if (on) sec.setAttribute('data-1c', 'on'); else sec.removeAttribute('data-1c');
+  }
+  sync();
+  new MutationObserver(sync).observe(slot, { childList: true });
+})();

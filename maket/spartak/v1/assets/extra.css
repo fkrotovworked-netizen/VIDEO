@@ -179,3 +179,17 @@
   .gym.is-pinned .gym__count b { margin-left: auto; color: var(--red-ink); font: italic 800 1.1rem/1 var(--display); letter-spacing: 0; }
   .gym.is-pinned .gym__count span + b { margin-left: auto; }
 }
+
+/* ===== «Как у нас тренируются»: фото по формату, сменяются по кругу ===== */
+.fpanel__photo img{position:absolute;inset:0;opacity:0;transition:opacity .9s ease,transform 1.1s var(--ease-out)}
+.fpanel__photo img[data-cur],.fpanel__photo:not([data-rot]) img:first-child{opacity:1}
+.frow__pics{position:relative;aspect-ratio:4/3;margin-top:var(--s5);overflow:hidden;border-radius:var(--r-1)}
+.frow__pics img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.frow__pics img[data-cur]{opacity:1}
+@media (min-width:1200px){.frow__pics{display:none}}
+@media (prefers-reduced-motion:reduce){.fpanel__photo img,.frow__pics img{transition:none}}
+
+/* ===== Расписание из 1С: когда виджет вставлен, прячем встроенное ===== */
+.sched__1c{max-width:var(--maxw);margin:var(--s6) auto 0;padding:0 var(--gutter)}
+.sched[data-1c=on] [data-days],.sched[data-1c=on] [data-filters],.sched[data-1c=on] [data-dirs],
+.sched[data-1c=on] [data-panel],.sched[data-1c=on] [data-sched-src],.sched[data-1c=on] [data-sched-range]{display:none!important}

@@ -1,0 +1,78 @@
+/* Страницы документов «Спартака»: правила посещения, правила абонементов */
+:root{
+  --red:#da020e;--red-ink:#b3070f;--ink:#0e0d0d;--coal:#1a1818;--paper:#f3efe8;--paper-2:#e9e3d8;
+  --line:#d3cbbd;--line-dark:#3a3535;--text:#151313;--mute:#5f5a53;--mute-light:#a8a19a;--white:#fbf9f6;
+  --display:"Fira Sans Extra Condensed","Arial Narrow",sans-serif;
+  --brand:"Dela Gothic One","Arial Black",sans-serif;
+  --sans:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gutter:clamp(16px,4vw,56px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--text);font:400 17px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--red-ink);text-underline-offset:3px}
+
+/* шапка */
+.dbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:12px var(--gutter);background:var(--ink);color:var(--white);border-bottom:1px solid var(--line-dark)}
+.dbar__brand{display:flex;align-items:center;gap:10px;margin-right:auto;color:inherit;text-decoration:none}
+.dbar__mark{width:40px;height:40px;border-radius:50%}
+.dbar__name{font:400 1.25rem/1 var(--brand);text-transform:uppercase;letter-spacing:.01em}
+.dbar__back{color:var(--mute-light);text-decoration:none;font-size:15px;white-space:nowrap}
+.dbar__back:hover{color:var(--white)}
+
+/* обложка */
+.dhero{background:var(--ink);color:var(--white);padding:56px var(--gutter) 64px;position:relative;overflow:hidden}
+.dhero::after{content:"";position:absolute;right:-6vw;bottom:0;width:38vw;height:14px;background:var(--red);transform:skewX(-12deg)}
+.dhero__in{max-width:1200px;margin:0 auto}
+.kicker{font:600 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin:0 0 16px}
+.dhero h1{font:italic 900 clamp(2.6rem,7vw,5.6rem)/.92 var(--display);text-transform:uppercase;letter-spacing:-.01em;margin:0;max-width:16ch;text-wrap:balance}
+.dhero__lede{color:var(--mute-light);max-width:60ch;margin:20px 0 0}
+
+/* коротко о главном */
+.facts{max-width:1200px;margin:-32px auto 0;padding:0 var(--gutter);position:relative;z-index:1}
+.facts ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+@media (min-width:900px){.facts ul{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.facts li{background:var(--white);padding:16px 14px}
+@media (min-width:600px){.facts li{padding:20px 22px}}
+.facts b{display:block;font:italic 900 clamp(1.6rem,4vw,2.8rem)/1 var(--display);color:var(--red-ink);text-transform:uppercase}
+.facts span{display:block;margin-top:6px;font-size:14px;line-height:1.4;color:var(--mute)}
+@media (min-width:600px){.facts span{font-size:15px}}
+
+/* тело */
+.dbody{max-width:1200px;margin:0 auto;padding:56px var(--gutter) 80px;display:grid;gap:40px}
+@media (min-width:1000px){.dbody{grid-template-columns:260px minmax(0,1fr);gap:64px}}
+.toc{display:none}
+@media (min-width:1000px){
+  .toc{display:block;position:sticky;top:96px;align-self:start}
+  .toc p{font:600 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 14px}
+  .toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+  .toc a{display:block;padding:7px 0 7px 16px;margin-left:-2px;border-left:2px solid transparent;color:var(--mute);text-decoration:none;font-size:15px;line-height:1.35}
+  .toc a:hover,.toc a[aria-current]{color:var(--text);border-left-color:var(--red)}
+}
+.doc{max-width:72ch}
+.doc__intro{font-size:18px;color:var(--text);margin:0 0 8px}
+.doc__intro + .doc__intro{margin-top:12px}
+.dsec{padding-top:36px;margin-top:36px;border-top:1px solid var(--line)}
+.dsec:first-of-type{border-top:0;margin-top:24px}
+.dsec h2{display:grid;grid-template-columns:3rem 1fr;align-items:baseline;margin:0 0 16px;font:italic 800 clamp(1.6rem,3vw,2.2rem)/1.05 var(--display);text-transform:uppercase}
+.dsec h2 i{font:italic 800 1.1rem/1 var(--display);color:var(--red-ink);font-style:italic}
+.dsec h3{font:600 17px/1.4 var(--sans);margin:24px 0 8px}
+.dsec p,.dsec li{color:#2b2826}
+.dsec p{margin:0 0 12px}
+.dsec ul{list-style:none;margin:0 0 16px;padding:0}
+.dsec ul li{position:relative;padding-left:28px;margin:0 0 10px}
+.dsec ul li::before{content:"";position:absolute;left:0;top:.8em;width:16px;height:3px;background:var(--red)}
+.dsec .num{font-weight:600;color:var(--text)}
+.note{background:var(--white);border-left:4px solid var(--red);padding:16px 20px;margin:16px 0}
+.note p:last-child{margin-bottom:0}
+.req{background:var(--ink);color:var(--white);padding:24px 28px;margin-top:8px}
+.req p{color:var(--mute-light);margin:0 0 6px}
+.req b{color:var(--white);font-weight:500}
+.req a{color:var(--white)}
+.sign{margin-top:40px;font-weight:600}
+
+.dfoot{background:var(--ink);color:var(--mute-light);font-size:14px;padding:24px var(--gutter);display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+.dfoot a{color:inherit}
+.dfoot a:hover{color:var(--white)}
+@media print{.dbar,.toc,.dfoot{display:none}.dhero{background:none;color:var(--text);padding:0 0 16px}.dhero::after{display:none}.facts{margin:0;padding:0}}
