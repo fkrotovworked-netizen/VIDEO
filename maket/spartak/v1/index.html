@@ -12,10 +12,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Fira+Sans+Extra+Condensed:ital,wght@0,600;0,800;1,700;1,800;1,900&family=Golos+Text:wght@400;500;600&display=swap">
   <link rel="preload" as="image" href="./img/hero-cardio-800.webp?v=2" imagesrcset="./img/hero-cardio-800.webp?v=2 800w, ./img/hero-cardio-1600.webp?v=2 1600w" imagesizes="(min-width: 900px) 46vw, 100vw" fetchpriority="high">
-  <script type="module" crossorigin src="./assets/index-BLCElL-H.js"></script>
+  <script src="./assets/sched1c.js?v=2"></script>
+  <script type="module" crossorigin src="./assets/index-BLCElL-H.js?v=4"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-C3evbG9B.css">
-  <link rel="stylesheet" href="./assets/extra.css?v=3">
-  <script src="./assets/extra.js?v=3" defer></script>
+  <link rel="stylesheet" href="./assets/extra.css?v=9">
+  <script src="./assets/extra.js?v=7" defer></script>
 </head>
 <body>
   <a class="skip" href="#schedule">К расписанию</a>
@@ -447,9 +448,19 @@
 
       <!-- РАСПИСАНИЕ ИЗ 1С:ФИТНЕС КЛУБ
            Код виджета берётся в 1С: Настройки → Все интеграции → Виджет расписания.
-           Вставьте его целиком внутрь блока ниже — как только в нём появится виджет,
-           встроенное расписание-заглушка скроется автоматически. -->
-      <div class="sched__1c" data-1c-schedule hidden></div>
+           Сам виджет здесь скрыт: занятия из 1С показывает встроенное расписание сайта
+           (assets/sched1c.js), а виджет открывает окно брони. Виден, только если 1С не ответила. -->
+      <!-- Новичкам: запись не через 1С, а заявкой во ВКонтакте (форма data-book) -->
+      <div class="sched__first">
+        <p class="sched__first-text"><b>Впервые у&nbsp;нас?</b> Оставьте заявку — администратор свяжется во&nbsp;ВКонтакте и&nbsp;подберёт время. Уже ходите в&nbsp;«Спартак» — записывайтесь прямо в&nbsp;расписании ниже.</p>
+        <button class="btn btn--red" type="button" data-book data-book-label="Пробная тренировка">Записаться впервые</button>
+      </div>
+
+      <div class="sched__1c" data-1c-schedule hidden>
+        <!-- Start 1C Fitness BLOCK Code Insert in place for schedule. DO NOT CHANGE! -->
+        <div data-fit1c-calendar>Расписание работает на <a href="https://www.fitness1c.ru">1С:Фитнес клуб</a></div>
+        <!-- End 1C Fitness BLOCK Code do not change! -->
+      </div>
 
       <div class="days" role="tablist" aria-label="День недели" data-days></div>
 
@@ -534,6 +545,10 @@
       <p class="kicker" data-sheet-kicker>Запись</p>
       <h2 class="sheet__title" id="sheet-title" data-sheet-title>Пробная тренировка</h2>
       <p class="sheet__meta" data-sheet-meta></p>
+      <div class="sheet__msg" data-sheet-msg>
+        <p class="sheet__msg-k">Сообщение клубу во&nbsp;ВКонтакте</p>
+        <p class="sheet__msg-t" data-sheet-msg-text></p>
+      </div>
       <form class="lead" data-lead novalidate>
         <label class="lead__f">
           <span>Имя</span>
@@ -550,9 +565,13 @@
         <p class="lead__err" data-lead-err role="alert" hidden></p>
         <button class="btn btn--red btn--wide" type="submit" data-sheet-vk>Отправить заявку во&nbsp;ВКонтакте</button>
       </form>
-      <p class="sheet__hint" data-sheet-hint>Откроем чат клуба во&nbsp;ВКонтакте, текст заявки с&nbsp;телефоном уже будет скопирован — вставьте его и&nbsp;отправьте. Администратор перезвонит.</p>
+      <p class="sheet__hint" data-sheet-hint>Откроем чат клуба во&nbsp;ВКонтакте, а&nbsp;это сообщение с&nbsp;вашим именем и&nbsp;телефоном скопируем — в&nbsp;чате останется вставить его и&nbsp;нажать «Отправить».</p>
     </div>
   </dialog>
 
+  <!-- jQuery нужен виджету 1С:Фитнес -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+  <!-- Start 1C Fitness JS Code Insert after jQuery. DO NOT CHANGE! -->
+  <script src="https://reservi.ru/widget-fit1c.v2/js/config.js" data-fit-salon-id="850eace7-d737-416e-8d6e-4938b40fb6d5"></script>
 </body>
 </html>

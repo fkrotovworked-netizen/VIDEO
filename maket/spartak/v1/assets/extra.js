@@ -122,6 +122,16 @@
   var phone = form.elements.phone;
   var sheet = document.querySelector('[data-sheet]');
   var hintDefault = hint ? hint.innerHTML : '';
+  var msgText = document.querySelector('[data-sheet-msg-text]');
+  function preview() {
+    if (!msgText) return;
+    var name = form.elements.name.value.trim();
+    var d = digits(phone.value);
+    var base = window.spMsg || 'Здравствуйте! Хочу записаться на пробную тренировку.';
+    msgText.textContent = base + '\n\nИмя: ' + (name || '…') + '\nТелефон: ' + (d.length > 1 ? fmt(d) : '…') + '\n(заявка с сайта)';
+  }
+  form.addEventListener('input', preview);
+  if (sheet) new MutationObserver(function () { if (sheet.open) preview(); }).observe(sheet, { attributes: true, attributeFilter: ['open'] });
 
   function digits(v) {
     var d = v.replace(/\D/g, '');
@@ -150,11 +160,14 @@
     if (field) field.focus();
   }
 
-  function copy(text) {
+  // Копировать нужно до открытия ВК: как только откроется новая вкладка, страница
+  // теряет фокус и браузер запрещает запись в буфер обмена.
+  function copyNow(text) {
+    var ok = legacy(text); // синхронно, в момент нажатия
     if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacy(text); });
+      try { navigator.clipboard.writeText(text).catch(function () {}); ok = true; } catch (e) {}
     }
-    return Promise.resolve(legacy(text));
+    return ok;
   }
   function legacy(text) {
     try {
@@ -183,18 +196,18 @@
     var base = window.spMsg || 'Здравствуйте! Хочу записаться на пробную тренировку.';
     var text = base + '\n\nИмя: ' + name + '\nТелефон: ' + fmt(d) + '\n(заявка с сайта)';
 
+    var ok = copyNow(text);
+    if (msgText) msgText.textContent = text;
     // окно открываем синхронно, пока действует жест пользователя
     var w = window.open(VK_CHAT, '_blank');
     if (w) w.opener = null;
-    copy(text).then(function (ok) {
-      if (!hint) return;
-      if (ok) {
-        hint.innerHTML = '<b>Заявка скопирована.</b> В открывшемся чате ВКонтакте вставьте её и нажмите «Отправить».' +
-          (w ? '' : ' Если чат не открылся — <a href="' + VK_CHAT + '" target="_blank" rel="noopener">откройте его здесь</a>.');
-      } else {
-        hint.textContent = 'Скопируйте и отправьте в чат клуба: ' + text;
-      }
-    });
+    if (!hint) return;
+    var paste = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘V' : 'Ctrl+V';
+    hint.innerHTML = ok
+      ? '<b>Сообщение скопировано.</b> В чате ВКонтакте нажмите в поле сообщения ' + paste +
+        ' (на телефоне — долгое нажатие → «Вставить») и «Отправить».' +
+        (w ? '' : ' Если чат не открылся — <a href="' + VK_CHAT + '" target="_blank" rel="noopener">откройте его здесь</a>.')
+      : 'Скопировать не получилось — выделите сообщение выше, скопируйте и отправьте в <a href="' + VK_CHAT + '" target="_blank" rel="noopener">чат клуба</a>.';
   });
 
   if (sheet) sheet.addEventListener('close', function () {
@@ -261,17 +274,57 @@
   }, 4000);
 })();
 
-/* Расписание из 1С:Фитнес клуб: если в [data-1c-schedule] вставлен код виджета,
-   показываем его вместо встроенного расписания. */
+/* Расписание из 1С:Фитнес клуб.
+   Занятия приходят из 1С (assets/sched1c.js) и показываются встроенным расписанием сайта.
+   Сам виджет 1С в [data-1c-schedule] скрыт: он нужен только для окна брони —
+   «Записаться» у занятия нажимает его занятие с тем же id. Если 1С не ответила,
+   встроенное расписание прячется и показывается виджет как есть. */
 (function () {
   var slot = document.querySelector('[data-1c-schedule]');
   var sec = document.querySelector('[data-sched]');
   if (!slot || !sec) return;
-  function sync() {
-    var on = slot.children.length > 0;
-    slot.hidden = !on;
-    if (on) sec.setAttribute('data-1c', 'on'); else sec.removeAttribute('data-1c');
+
+  function fallback() {
+    slot.hidden = false;
+    sec.setAttribute('data-1c', 'on');
   }
-  sync();
-  new MutationObserver(sync).observe(slot, { childList: true });
+  if (!window.spSchedule) return fallback();
+  window.spSchedule.then(function (d) { if (!d) fallback(); }, fallback);
+
+  var item = function (id) {
+    return slot.querySelector('[data-timetable-item][data-id="' + id + '"]');
+  };
+  var pass = false; // повторный клик для запасного пути — его пропускаем к бандлу
+
+  // перехватываем раньше бандла (он открыл бы форму ВК)
+  document.addEventListener('click', function (e) {
+    if (pass) return;
+    var btn = e.target.closest('[data-sched] [data-lesson]');
+    // «Впервые? Заявка во ВК» — не 1С, а форма ВК бандла
+    if (!btn || btn.hasAttribute('data-vk') || sec.getAttribute('data-1c') === 'on') return;
+    var id = btn.getAttribute('data-lesson');
+    e.preventDefault();
+    e.stopPropagation();
+    if (item(id)) return item(id).click();
+
+    // виджет ещё грузится — подождём его до 6 секунд
+    btn.setAttribute('aria-busy', 'true');
+    var text = btn.textContent;
+    btn.textContent = 'Открываем…';
+    var t0 = Date.now();
+    (function wait() {
+      var it = item(id);
+      if (it || Date.now() - t0 > 6000) {
+        btn.removeAttribute('aria-busy');
+        btn.textContent = text;
+        if (it) return it.click();
+        // окна 1С нет — запасной путь: заявка во ВКонтакте
+        pass = true;
+        btn.click();
+        pass = false;
+        return;
+      }
+      setTimeout(wait, 200);
+    })();
+  }, true);
 })();
