@@ -1,4 +1,4 @@
-/* Дополнения после созвона 19.11: форма заявки → ВКонтакте, переход из «Направлений» в расписание. */
+/* Дополнения после созвона 19.11: окно записи → диалог ВКонтакте, переход из «Направлений» в расписание. */
 (function () {
   var VK_CHAT = 'https://vk.me/spartakfitnes';
 
@@ -114,105 +114,13 @@
     apply();
   })();
 
-  /* ---------- Форма заявки ---------- */
-  var form = document.querySelector('[data-lead]');
-  if (!form) return;
-  var err = form.querySelector('[data-lead-err]');
-  var hint = document.querySelector('[data-sheet-hint]');
-  var phone = form.elements.phone;
+  /* ---------- Окно записи: переход в диалог ВК ----------
+     Окно открывает бандл; после перехода в ВК закрываем его. */
   var sheet = document.querySelector('[data-sheet]');
-  var hintDefault = hint ? hint.innerHTML : '';
-  var msgText = document.querySelector('[data-sheet-msg-text]');
-  function preview() {
-    if (!msgText) return;
-    var name = form.elements.name.value.trim();
-    var d = digits(phone.value);
-    var base = window.spMsg || 'Здравствуйте! Хочу записаться на пробную тренировку.';
-    msgText.textContent = base + '\n\nИмя: ' + (name || '…') + '\nТелефон: ' + (d.length > 1 ? fmt(d) : '…') + '\n(заявка с сайта)';
-  }
-  form.addEventListener('input', preview);
-  if (sheet) new MutationObserver(function () { if (sheet.open) preview(); }).observe(sheet, { attributes: true, attributeFilter: ['open'] });
-
-  function digits(v) {
-    var d = v.replace(/\D/g, '');
-    if (d[0] === '8') d = '7' + d.slice(1);
-    if (d && d[0] !== '7') d = '7' + d;
-    return d.slice(0, 11);
-  }
-  function fmt(d) {
-    if (!d) return '';
-    var s = '+7';
-    if (d.length > 1) s += ' (' + d.slice(1, 4);
-    if (d.length >= 4) s += ')';
-    if (d.length > 4) s += ' ' + d.slice(4, 7);
-    if (d.length > 7) s += '-' + d.slice(7, 9);
-    if (d.length > 9) s += '-' + d.slice(9, 11);
-    return s;
-  }
-  phone.addEventListener('input', function () {
-    var d = digits(phone.value);
-    phone.value = fmt(d);
-  });
-
-  function showErr(text, field) {
-    err.textContent = text;
-    err.hidden = false;
-    if (field) field.focus();
-  }
-
-  // Копировать нужно до открытия ВК: как только откроется новая вкладка, страница
-  // теряет фокус и браузер запрещает запись в буфер обмена.
-  function copyNow(text) {
-    var ok = legacy(text); // синхронно, в момент нажатия
-    if (navigator.clipboard && window.isSecureContext) {
-      try { navigator.clipboard.writeText(text).catch(function () {}); ok = true; } catch (e) {}
-    }
-    return ok;
-  }
-  function legacy(text) {
-    try {
-      var t = document.createElement('textarea');
-      t.value = text;
-      t.setAttribute('readonly', '');
-      t.style.position = 'fixed';
-      t.style.opacity = '0';
-      form.appendChild(t);
-      t.select();
-      var ok = document.execCommand('copy');
-      t.remove();
-      return ok;
-    } catch (e) { return false; }
-  }
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    err.hidden = true;
-    var name = form.elements.name.value.trim();
-    var d = digits(phone.value);
-    if (!name) return showErr('Укажите, как к вам обращаться.', form.elements.name);
-    if (d.length !== 11) return showErr('Проверьте номер телефона: нужно 11 цифр.', phone);
-    if (!form.elements.consent.checked) return showErr('Отметьте согласие на обработку персональных данных.', form.elements.consent);
-
-    var base = window.spMsg || 'Здравствуйте! Хочу записаться на пробную тренировку.';
-    var text = base + '\n\nИмя: ' + name + '\nТелефон: ' + fmt(d) + '\n(заявка с сайта)';
-
-    var ok = copyNow(text);
-    if (msgText) msgText.textContent = text;
-    // окно открываем синхронно, пока действует жест пользователя
-    var w = window.open(VK_CHAT, '_blank');
-    if (w) w.opener = null;
-    if (!hint) return;
-    var paste = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘V' : 'Ctrl+V';
-    hint.innerHTML = ok
-      ? '<b>Сообщение скопировано.</b> В чате ВКонтакте нажмите в поле сообщения ' + paste +
-        ' (на телефоне — долгое нажатие → «Вставить») и «Отправить».' +
-        (w ? '' : ' Если чат не открылся — <a href="' + VK_CHAT + '" target="_blank" rel="noopener">откройте его здесь</a>.')
-      : 'Скопировать не получилось — выделите сообщение выше, скопируйте и отправьте в <a href="' + VK_CHAT + '" target="_blank" rel="noopener">чат клуба</a>.';
-  });
-
-  if (sheet) sheet.addEventListener('close', function () {
-    err.hidden = true;
-    if (hint) hint.innerHTML = hintDefault;
+  var go = sheet && sheet.querySelector('[data-sheet-vk]');
+  if (go) go.addEventListener('click', function () {
+    var x = sheet.querySelector('[data-sheet-close]');
+    setTimeout(function () { if (sheet.open) (x ? x.click() : sheet.close()); }, 300);
   });
 })();
 

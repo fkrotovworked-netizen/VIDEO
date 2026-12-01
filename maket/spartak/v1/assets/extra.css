@@ -233,3 +233,7 @@ html body .fancyboxFit__container a:not(.but-form a){color:var(--red-ink)}
 .sheet__msg{margin-top:14px;padding:12px 14px;background:var(--white);border-left:3px solid var(--red);border-radius:var(--r-2)}
 .sheet__msg-k{font:600 var(--fs-micro)/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .sheet__msg-t{margin-top:8px;white-space:pre-line;font-size:.9375rem;line-height:1.4;color:var(--text);user-select:all}
+
+/* Окно записи: только текст и переход в диалог ВК (01.12) */
+.sheet__text { margin-top: 14px; display: grid; gap: 10px; font-size: 1.0625rem; line-height: 1.45; color: var(--text); }
+.sheet__go { margin-top: var(--s5); }
